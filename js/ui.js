@@ -155,7 +155,7 @@ const UI = (() => {
         tbody.innerHTML = '';
         const counts = await Analytics.getActivityCountsLast30Days();
 
-        await Promise.all(actions.map(async action => {
+        await Promise.all(actions.filter(action => action.type === 'good' || action.type === 'bad').map(async action => {
             const [currentStreak, maxStreak] = await Promise.all([
                 Analytics.calculateActionStreak(action.id),
                 Analytics.calculateMaxStreak(action.id)
@@ -178,7 +178,8 @@ const UI = (() => {
             tbody.appendChild(row);
         }));
 
-        if (actions.length === 0) {
+        const trackedActions = actions.filter(action => action.type === 'good' || action.type === 'bad');
+        if (trackedActions.length === 0) {
             tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No actions configured yet.</td></tr>';
         }
 
