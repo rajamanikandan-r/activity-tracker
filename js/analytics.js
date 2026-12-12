@@ -196,6 +196,34 @@ const Analytics = (() => {
     };
 
     /**
+     * Calculate average occurrences per day for each action over the last 365 days.
+     * @returns {Promise<Object>} Object with actionId as keys and avg-per-day (string) as values
+     */
+    const getActivityAveragePerDay365 = async () => {
+        const activities = await Storage.getActivities();
+        const now = new Date();
+        const start = new Date();
+        start.setDate(now.getDate() - 364); // 365 days inclusive
+
+        const counts = {};
+        activities.forEach(activity => {
+            if (!activity.date) return;
+            const [y, m, d] = activity.date.split('-').map(Number);
+            const activityDate = new Date(y, m - 1, d);
+            if (activityDate >= start && activityDate <= now) {
+                const actionId = activity.actionId || activity.type;
+                counts[actionId] = (counts[actionId] || 0) + 1;
+            }
+        });
+
+        const averages = {};
+        for (const actionId in counts) {
+            averages[actionId] = (365 / counts[actionId]).toFixed(1);
+        }
+        return averages;
+    };
+
+    /**
      * Calculate the maximum streak ever achieved for an action
      * @param {String} actionId
      * @returns {Promise<Number>}
@@ -259,6 +287,7 @@ const Analytics = (() => {
         calculateExerciseStreak,
         calculateDaysSinceUnhealthyFood,
         calculateAverageWorkHours,
-        getActivityCountsLast30Days
+        getActivityCountsLast30Days,
+        getActivityAveragePerDay365
     };
 })();

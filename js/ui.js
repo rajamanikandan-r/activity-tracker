@@ -154,6 +154,7 @@ const UI = (() => {
         const tbody = dashboardStatsTable.querySelector('tbody');
         tbody.innerHTML = '';
         const counts = await Analytics.getActivityCountsLast30Days();
+        const avgs = await Analytics.getActivityAveragePerDay365();
 
         await Promise.all(actions.filter(action => action.type === 'good' || action.type === 'bad').map(async action => {
             const [currentStreak, maxStreak] = await Promise.all([
@@ -161,6 +162,7 @@ const UI = (() => {
                 Analytics.calculateMaxStreak(action.id)
             ]);
             const last30 = counts[action.id] || 0;
+            const avg365 = avgs[action.id] || '0.00';
             const streakSuffix = action.type === 'bad' ? ' days avoided' : ' days';
 
             const row = document.createElement('tr');
@@ -174,6 +176,7 @@ const UI = (() => {
                 <td>${currentStreak}${streakSuffix}</td>
                 <td>${maxStreak}${streakSuffix}</td>
                 <td>${last30} times</td>
+                <td>${avg365} days</td>
             `;
             tbody.appendChild(row);
         }));
